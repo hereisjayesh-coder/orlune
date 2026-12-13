@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import com.orlune.app.core.domain.focus.FocusNotificationPolicy
 import com.orlune.app.core.domain.onboarding.OnboardingDailyLimit
 import com.orlune.app.core.domain.onboarding.OnboardingGoal
+import com.orlune.app.core.domain.onboarding.OnboardingPrivacyFlow
 import com.orlune.app.core.domain.onboarding.parseOnboardingGoals
 import com.orlune.app.feature.apppicker.AppPickerMode
 import com.orlune.app.feature.apppicker.AppPickerScreen
@@ -79,6 +80,8 @@ fun OnboardingSection(
     }
 
     var limitSkipped by rememberSaveable { mutableStateOf(false) }
+    var appSetupSkipped by rememberSaveable { mutableStateOf(false) }
+    val canConfigureApps = OnboardingPrivacyFlow.canConfigureApps(usageAccessGranted, appSetupSkipped)
     var selectedPresetMinutes by rememberSaveable { mutableStateOf<Int?>(60) }
     var customLimitSelected by rememberSaveable { mutableStateOf(false) }
     var customLimitHours by rememberSaveable { mutableStateOf(0) }
@@ -98,11 +101,14 @@ fun OnboardingSection(
 
     val dailyLimitHours = if (customLimitSelected) customLimitHours else (selectedPresetMinutes ?: 0) / 60
     val dailyLimitMinutes = if (customLimitSelected) customLimitMinutes else (selectedPresetMinutes ?: 0) % 60
-    val dailyLimitPlan = remember(limitSkipped, dailyLimitHours, dailyLimitMinutes, selectedPackages) {
-        OnboardingDailyLimit.plan(limitSkipped, dailyLimitHours, dailyLimitMinutes, selectedPackages)
+    val dailyLimitPlan = remember(limitSkipped, canConfigureApps, dailyLimitHours, dailyLimitMinutes, selectedPackages) {
+        OnboardingDailyLimit.plan(limitSkipped || !canConfigureApps, dailyLimitHours, dailyLimitMinutes, selectedPackages)
     }
 
-    when (val destination = backStack.last()) {
+    // Also guard a picker already on the back stack if access is revoked externally.
+    val requestedDestination = backStack.last()
+    val safeDestination = privacySafeOnboardingDestination(requestedDestination, canConfigureApps)
+    when (val destination = safeDestination) {
         OnboardingDestination.Welcome -> saveableStateHolder.SaveableStateProvider(destination.toString()) {
             WelcomeScreen(modifier = modifier, onGetStarted = { backStack.add(OnboardingDestination.WhatOrluneDoes) })
         }
@@ -121,7 +127,15 @@ fun OnboardingSection(
                 modifier = modifier,
                 granted = usageAccessGranted,
                 onGrant = { openSettingsSafely(onOpenUsageAccessSettings) },
-                onContinue = { backStack.add(OnboardingDestination.Overlay) }
+                onContinue = {
+                    appSetupSkipped = !usageAccessGranted
+                    if (!usageAccessGranted) {
+                        selectedAppPackagesText = ""
+                        limitSkipped = true
+                        focusNotificationPolicyName = FocusNotificationPolicy.ALLOW_ALL.name
+                    }
+                    backStack.add(if (usageAccessGranted) OnboardingDestination.Overlay else OnboardingDestination.Finish)
+                }
             )
         }
         OnboardingDestination.Overlay -> saveableStateHolder.SaveableStateProvider(destination.toString()) {
@@ -193,11 +207,14 @@ fun OnboardingSection(
             OnboardingFinishScreen(
                 modifier = modifier,
                 goalSummary = onboardingGoalSummary(selectedGoals, customGoalText),
-                appCount = selectedPackages.size,
+                appCount = if (canConfigureApps) selectedPackages.size else 0,
                 dailyLimitSummary = if (dailyLimitPlan != null) formatDuration(dailyLimitPlan.thresholdSeconds) else "Not set",
-                focusNotificationSummary = focusNotificationPolicy.label(),
+                focusNotificationSummary = if (canConfigureApps) focusNotificationPolicy.label() else FocusNotificationPolicy.ALLOW_ALL.label(),
+                privacyFirst = !canConfigureApps,
                 onStartUsingOrlune = {
-                    onComplete(selectedGoals, customGoalText, focusNotificationPolicy, dailyLimitPlan)
+                    onComplete(selectedGoals, customGoalText,
+                        if (canConfigureApps) focusNotificationPolicy else FocusNotificationPolicy.ALLOW_ALL,
+                        dailyLimitPlan)
                 }
             )
         }

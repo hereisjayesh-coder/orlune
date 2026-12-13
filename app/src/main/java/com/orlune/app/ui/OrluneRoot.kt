@@ -93,6 +93,7 @@ fun OrluneRoot(app: OrluneApplication, openFocusForPackage: String? = null) {
     val rules by app.database.ruleDao().observeAll().collectAsState(initial = emptyList())
     val apps by app.database.appDao().observeAll().collectAsState(initial = emptyList())
     val focusSessions by app.focusSessionRepository.observeAll().collectAsState(initial = emptyList())
+    val focusRoutines by app.focusRoutineRepository.observeAll().collectAsState(initial = emptyList())
     val onboardingFocusNotificationPreference by app.onboardingRepository.observeFocusNotificationPreference()
         .collectAsState(initial = FocusNotificationPolicy.ALLOW_ALL)
     val themePreference by app.database.themePreferenceDao().observe().collectAsState(initial = null)
@@ -234,6 +235,8 @@ fun OrluneRoot(app: OrluneApplication, openFocusForPackage: String? = null) {
                     todayUsageSecondsByPackage = todayUsageSecondsByPackage,
                     initialSelectedPackage = focusPackage,
                     sessions = focusSessions,
+                    routines = focusRoutines,
+                    onSaveRoutine = { app.focusRoutineRepository.save(it) },
                     usageAccessGranted = usageAccessGranted,
                     overlayGranted = overlayGranted,
                     notificationPolicyAccessGranted = notificationPolicyAccessGranted,

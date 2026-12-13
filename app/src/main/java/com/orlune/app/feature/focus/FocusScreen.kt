@@ -72,7 +72,8 @@ fun FocusScreen(
     onPickApps: () -> Unit,
     onRemoveApp: (String) -> Unit,
     onStart: () -> Unit,
-    onStop: () -> Unit
+    onStop: () -> Unit,
+    routineControls: @Composable () -> Unit = {}
 ) {
     val duration = minutesText.toIntOrNull()
     val canStart = usageAccessGranted && overlayGranted && duration != null && duration > 0 && selectedApps.isNotEmpty()
@@ -116,6 +117,7 @@ fun FocusScreen(
         if (!overlayGranted) item { InfoCard("Blocking permission is off", "A focus session can only interrupt other apps when overlay permission is enabled.", "Open settings", onOpenOverlay) }
 
         if (heroSession == null) {
+            item { routineControls() }
             item { Text("Choose what to pause", style = MaterialTheme.typography.titleLarge) }
             item {
                 Row(

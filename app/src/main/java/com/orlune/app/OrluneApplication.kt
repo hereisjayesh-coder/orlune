@@ -13,6 +13,7 @@ import com.orlune.app.core.domain.focus.effectiveFocusNotificationState
 import com.orlune.app.data.local.OrluneDatabase
 import com.orlune.app.data.local.OrluneMigrations
 import com.orlune.app.data.repository.BlockingRepository
+import com.orlune.app.data.repository.FocusRoutineRepository
 import com.orlune.app.data.repository.FocusSessionRepository
 import com.orlune.app.data.repository.OnboardingRepository
 import com.orlune.app.data.repository.RuleRepository
@@ -75,6 +76,10 @@ class OrluneApplication : Application(), Configuration.Provider {
 
     val focusSessionRepository: FocusSessionRepository by lazy {
         FocusSessionRepository(focusSessionDao = database.focusSessionDao())
+    }
+
+    val focusRoutineRepository: FocusRoutineRepository by lazy {
+        FocusRoutineRepository(database.userPreferenceDao())
     }
 
     val onboardingRepository: OnboardingRepository by lazy {

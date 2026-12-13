@@ -21,7 +21,7 @@ fun OnboardingUsageAccessScreen(
         title = "Usage Access",
         primaryLabel = if (granted) "Continue" else "Grant Usage Access",
         onPrimary = if (granted) onContinue else onGrant,
-        secondaryLabel = if (granted) null else "Not now",
+        secondaryLabel = if (granted) null else "Continue without app access",
         onSecondary = if (granted) null else onContinue
     ) {
         Column {
@@ -35,7 +35,7 @@ fun OnboardingUsageAccessScreen(
                 Text("Granted", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
             } else {
                 Text(
-                    "You can skip this for now — usage-based features (Home, Insights, Limits) will stay unavailable until you grant it, but the rest of Orlune still works. You can grant it anytime from Settings.",
+                    "Continue without access to finish setup without listing installed apps or requesting overlay or notification access. You can create and save named Focus routines with a duration. App blocking and usage insights need optional setup later in Settings and Limits.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

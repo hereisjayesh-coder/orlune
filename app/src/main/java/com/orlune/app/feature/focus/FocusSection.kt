@@ -6,11 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.orlune.app.core.domain.focus.FocusNotificationPolicy
+import com.orlune.app.core.domain.focus.FocusRoutine
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import java.util.UUID
 import com.orlune.app.data.local.entity.FocusSessionEntity
 import com.orlune.app.feature.apppicker.AppPickerMode
 import com.orlune.app.feature.apppicker.AppPickerScreen
@@ -43,6 +48,8 @@ fun FocusSection(
      * user can still add/remove apps normally afterward. */
     initialSelectedPackage: String? = null,
     sessions: List<FocusSessionEntity>,
+    routines: List<FocusRoutine> = emptyList(),
+    onSaveRoutine: suspend (FocusRoutine) -> Unit = {},
     usageAccessGranted: Boolean,
     overlayGranted: Boolean,
     notificationPolicyAccessGranted: Boolean,
@@ -76,6 +83,11 @@ fun FocusSection(
     var notificationPolicyName by rememberSaveable { mutableStateOf(initialNotificationPolicy.name) }
     val notificationPolicy = FocusNotificationPolicy.fromStored(notificationPolicyName)
     var allowedNotificationApps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
+    var routineId by rememberSaveable { mutableStateOf<String?>(null) }
+    var routineName by rememberSaveable { mutableStateOf("") }
+    var routineMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var savingRoutine by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     when (backStack.last()) {
         FocusDestination.Root -> saveableStateHolder.SaveableStateProvider(FocusDestination.Root.toString()) {
@@ -111,7 +123,71 @@ fun FocusSection(
                         )
                     }
                 },
-                onStop = onStop
+                onStop = onStop,
+                routineControls = {
+                    FocusRoutineControls(
+                        routines = routines,
+                        name = routineName,
+                        isEditing = routineId != null,
+                        saving = savingRoutine,
+                        canSave = routineName.trim().length in 1..40 && (minutesText.toIntOrNull() ?: 0) in 1..1440,
+                        message = routineMessage,
+                        onNameChange = { routineName = it; routineMessage = null },
+                        onChoose = { routine ->
+                            routineId = routine.id
+                            routineName = routine.name
+                            minutesText = routine.minutes.toString()
+                            selectedApps = routine.packages.filterNot { it == ownPackageName }
+                                .mapNotNull(installedAppSource::resolveDisplayInfo)
+                            notificationPolicyName = routine.notificationPolicy.name
+                            allowedNotificationApps = routine.allowedNotificationPackages
+                                .mapNotNull(installedAppSource::resolveDisplayInfo)
+                            val missing = routine.packages.size - selectedApps.size +
+                                routine.allowedNotificationPackages.size - allowedNotificationApps.size
+                            routineMessage = if (missing > 0) "Routine loaded. $missing saved app selections are unavailable; review before starting."
+                                else "Routine loaded. Review the setup, then tap Start Focus when ready."
+                        },
+                        onTemplate = { name, minutes ->
+                            routineId = null
+                            routineName = name
+                            minutesText = minutes.toString()
+                            selectedApps = emptyList()
+                            allowedNotificationApps = emptyList()
+                            notificationPolicyName = FocusNotificationPolicy.ALLOW_ALL.name
+                            routineMessage = "Starter loaded, not saved. You can save just its name and duration without browsing apps. App selection and permissions are needed only to start app blocking."
+                        },
+                        onNew = {
+                            routineId = null
+                            routineName = ""
+                            routineMessage = "Name this setup to save it as a new routine."
+                        },
+                        onSave = {
+                            val minutes = minutesText.toIntOrNull()
+                            if (minutes != null && !savingRoutine) {
+                                val id = routineId ?: UUID.randomUUID().toString()
+                                val routine = FocusRoutine(id, routineName.trim(), minutes,
+                                    selectedApps.map { it.packageName }, notificationPolicy,
+                                    allowedNotificationApps.map { it.packageName })
+                                savingRoutine = true
+                                scope.launch {
+                                    try {
+                                        onSaveRoutine(routine)
+                                        routineId = id
+                                        routineMessage = "Saved on this device. Loading a routine never starts it automatically."
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: IllegalArgumentException) {
+                                        routineMessage = e.message ?: "Check the routine name and duration."
+                                    } catch (_: Exception) {
+                                        routineMessage = "Could not save the routine. Your current setup is still here; try again."
+                                    } finally {
+                                        savingRoutine = false
+                                    }
+                                }
+                            }
+                        }
+                    )
+                }
             )
         }
         FocusDestination.PickApps -> saveableStateHolder.SaveableStateProvider(FocusDestination.PickApps.toString()) {

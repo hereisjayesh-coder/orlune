@@ -19,6 +19,7 @@ fun OnboardingFinishScreen(
     appCount: Int,
     dailyLimitSummary: String,
     focusNotificationSummary: String,
+    privacyFirst: Boolean = false,
     onStartUsingOrlune: () -> Unit
 ) {
     OnboardingScaffold(
@@ -28,6 +29,10 @@ fun OnboardingFinishScreen(
         onPrimary = onStartUsingOrlune
     ) {
         Column {
+            if (privacyFirst) {
+                Text("No app access requested. Open Focus to create and save a named duration routine without selecting apps. Starting app-blocking sessions requires optional permissions and app selection later. Set these up when ready from Settings, Limits or Focus.",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
             SummaryRow("Goal", goalSummary)
             SummaryRow("Apps", if (appCount == 0) "None selected yet" else "$appCount")
             SummaryRow("Daily limit", dailyLimitSummary)
