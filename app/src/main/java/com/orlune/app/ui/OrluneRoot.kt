@@ -63,6 +63,7 @@ fun OrluneRoot(app: OrluneApplication, openFocusForPackage: String? = null) {
     // every recomposition/tab switch, so navigating away from Focus afterward doesn't
     // keep snapping back to it.
     var selectedTab by rememberSaveable { mutableStateOf((if (openFocusForPackage != null) OrluneTab.FOCUS else OrluneTab.HOME).name) }
+    var focusPackage by rememberSaveable { mutableStateOf(openFocusForPackage) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
     var exportError by remember { mutableStateOf(false) }
@@ -216,14 +217,22 @@ fun OrluneRoot(app: OrluneApplication, openFocusForPackage: String? = null) {
                     ownPackageName = context.packageName,
                     onOpenUsageAccess = { context.startActivity(UsageAccessPermission.settingsIntent()) },
                     onRefresh = { scope.launch { app.usageRepository.processNewEvents() } },
-                    onFocus = { selectedTab = OrluneTab.FOCUS.name }
+                    onFocus = { selectedTab = OrluneTab.FOCUS.name },
+                    recentUsage = fourWeekDayRows,
+                    rules = rules,
+                    today = today,
+                    onFocusApp = { packageName ->
+                        focusPackage = packageName
+                        selectedTab = OrluneTab.FOCUS.name
+                    },
+                    onManageLimits = { selectedTab = OrluneTab.LIMITS.name }
                 )
                 OrluneTab.FOCUS -> FocusSection(
                     modifier = Modifier.padding(padding),
                     installedAppSource = app.installedAppLister,
                     ownPackageName = context.packageName,
                     todayUsageSecondsByPackage = todayUsageSecondsByPackage,
-                    initialSelectedPackage = openFocusForPackage,
+                    initialSelectedPackage = focusPackage,
                     sessions = focusSessions,
                     usageAccessGranted = usageAccessGranted,
                     overlayGranted = overlayGranted,

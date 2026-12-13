@@ -26,6 +26,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Keep this experimental build isolated from the user's regular app/data.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-interactive-test"
+        }
         release {
             // Verified safe this session: a full on-device pass (onboarding, Room
             // reads/writes, the blocking overlay + BlockReason display, quiet mode,

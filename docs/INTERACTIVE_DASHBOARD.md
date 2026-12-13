@@ -1,0 +1,13 @@
+# Interactive Home slice
+
+Implemented in the isolated `feature/interactive-dashboard-v2` worktree, December 13, 2026.
+
+Home's existing top-five app rows now open an app-usage dialog. It shows today's recorded duration/session count, the strictest configured daily limit and remaining recorded allowance, and actual daily records from the last seven days. Missing days are explicitly not treated as measured zeroes. The dialog routes to the existing Limits tab or opens Focus with that app preselected; it never silently creates a limit or starts a session.
+
+No new permissions, dependencies, network traffic, database schema changes, or fabricated usage data. This is a small first product-interactivity slice, not the full proposed dashboard redesign.
+
+Debug builds use application ID `com.orlune.app.debug`, version suffix `-interactive-test`, and launcher label `Orlune Interactive Test` for side-by-side device QA. Release remains `com.orlune.app` / `Orlune`. Provider authorities use `${applicationId}`, exports use `context.packageName`, and the DND condition ID is derived from context, so they remain package-isolated. Existing real data and permissions do not transfer into the test package. No device install or permission changes are implied by this build configuration.
+
+Six new pure calculation tests cover period/package filtering, absent limits, multiple limits, exhausted limits, missing days and nonpositive thresholds. On December 13, all 239 JVM tests passed (zero failures/errors), including these six. Pinned dependencies were restored from the existing configured repositories after an initial offline-cache miss; no versions were upgraded. The first compiled build hit its 384 MB metaspace cap during packaging after tests passed. An incremental offline build with one worker, 1024 MB heap, 512 MB metaspace and in-process Kotlin completed successfully. The fresh `app/build/outputs/apk/debug/app-debug.apk` is 64,898,608 bytes. Android build tools verified package `com.orlune.app.debug`, label `Orlune Interactive Test`, version `1.0.0-interactive-test`, and a valid Android Debug signature. No runtime/device verification performed by this implementation task; no phone permissions or usage data were accessed.
+
+Manual acceptance: Home > tap a recorded app > verify displayed values > Manage limits > back Home > tap app > Set up focus > verify selected app and editable setup > return Home. Also check dark/light themes, large font, dialog scrolling, system Back, Usage Access revoked and an active Focus session. Do not grant permissions, delete data or start blocking without the phone owner's approval.
