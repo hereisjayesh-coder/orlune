@@ -26,6 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -66,6 +69,7 @@ fun SettingsScreen(
         }.getOrNull())
     }
     var updateMessage by remember { mutableStateOf<String?>(null) }
+    var showUpdates by remember { mutableStateOf(false) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LazyColumn(modifier = modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -146,19 +150,34 @@ fun SettingsScreen(
         item {
             FormCard("App updates") {
                 Text("Installed version: $installedVersion")
-                Text("Opens GitHub in your browser. No automatic checks or downloads.", style = MaterialTheme.typography.bodySmall)
-                OutlinedButton(onClick = {
+                OutlinedButton(onClick = { updateMessage = null; showUpdates = true }) { Text("Check for updates") }
+            }
+        }
+        item { Spacer(modifier = Modifier.height(20.dp)) }
+    }
+    if (showUpdates) {
+        AlertDialog(
+            onDismissRequest = { showUpdates = false },
+            title = { Text("Check for updates") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Installed version: $installedVersion")
+                    Text("View available releases on GitHub. No automatic checks or downloads.")
+                    SelectionContainer { Text(FocusDefaults.RELEASES_URL) }
+                    updateMessage?.let { Text(it) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
                     try {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(FocusDefaults.RELEASES_URL)))
                         updateMessage = null
                     } catch (_: ActivityNotFoundException) {
-                        updateMessage = "No browser available. Open the link below on another device."
+                        updateMessage = "No browser available. Copy the link and open it on another device."
                     }
-                }) { Text("Check for updates") }
-                Text(FocusDefaults.RELEASES_URL, style = MaterialTheme.typography.bodySmall)
-                updateMessage?.let { Text(it) }
-            }
-        }
-        item { Spacer(modifier = Modifier.height(20.dp)) }
+                }) { Text("Open GitHub") }
+            },
+            dismissButton = { TextButton(onClick = { showUpdates = false }) { Text("Close") } }
+        )
     }
 }

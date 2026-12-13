@@ -8,7 +8,7 @@ An Android digital wellbeing app designed to help you use your time intentionall
 
 This feature branch adds a simpler, privacy-first Focus experience. It is not a new published release. The latest UI uses general Study, Work and Rest quick choices; existing saved names are never renamed. Saved-setup editing and app blocking stay collapsed until requested. The timer is optional, not proof of reduced screen time. Home shows measured screen time, or Not measured when access is off, and never invents time saved.
 
-Settings shows the actual installed version and a manual **Check for updates** button opening [GitHub releases](https://github.com/hereisjayesh-coder/orlune/releases) in the external browser. No automatic network checks, downloads or new INTERNET permission.
+Settings shows the actual installed version. **Check for updates** opens a popup with that version and the [GitHub releases](https://github.com/hereisjayesh-coder/orlune/releases) link. Only **Open GitHub** launches the external browser; **Close** dismisses it. No automatic network checks, downloads or new INTERNET permission.
 
 - **Timer first:** choose a duration and start a local countdown without Usage Access, overlay, DND, account, or network access. Cancel explicitly or acknowledge elapsed time. The saved deadline is restored on reopening; it is not a background alarm and produces no sound. Device-clock changes affect it.
 - **Reusable routines:** Study, Work and Rest quick choices; save your own name and duration locally, load or update it later. Existing custom names stay unchanged. Optional app/notification preferences are separate from running the timer. These choices are not alarms or automatic schedules.
