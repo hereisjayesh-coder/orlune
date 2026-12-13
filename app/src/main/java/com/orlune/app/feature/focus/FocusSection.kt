@@ -152,7 +152,7 @@ fun FocusSection(
                             val missing = routine.packages.size - selectedApps.size +
                                 routine.allowedNotificationPackages.size - allowedNotificationApps.size
                             routineMessage = if (missing > 0) "Routine loaded. $missing saved app selections are unavailable; review before starting."
-                                else "Routine loaded. Review the setup, then tap Start Focus when ready."
+                                else "Ready. Tap Start timer above when you want to begin."
                         },
                         onTemplate = { name, minutes ->
                             routineId = null
@@ -161,7 +161,7 @@ fun FocusSection(
                             selectedApps = emptyList()
                             allowedNotificationApps = emptyList()
                             notificationPolicyName = FocusNotificationPolicy.ALLOW_ALL.name
-                            routineMessage = "Starter loaded, not saved. You can save just its name and duration without browsing apps. App selection and permissions are needed only to start app blocking."
+                            routineMessage = "Ready. Tap Start timer above."
                         },
                         onNew = {
                             routineId = null

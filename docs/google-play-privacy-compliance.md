@@ -1,5 +1,9 @@
 # Google Play Privacy & Legal Compliance
 
+## December 2026 implementation addendum
+
+The timer/routine preview persists only local user preferences and a deadline. No permission is needed for the timer. Optional blocking and usage measurement retain explicit Android permission flows. Settings shows the installed package version; Check for updates opens the stated GitHub releases URL externally only on user action. Orlune does not fetch updates, collect remote data, or add INTERNET permission. The external browser/website has its own policies. Existing export/reset covers these local records. This is an implementation update, not a fresh review of current Play policy or a claim of store approval.
+
 **Last verified:** 2026-08-17, against Google Play's current Developer Program Policy
 pages (Data Safety, User Data, package visibility, permissions) — see Sources. This
 document maps Orlune's actual, shipped implementation to Google Play's policy areas.

@@ -36,6 +36,7 @@ object LegalDocuments {
                 This Privacy Policy describes how Orlune ("Orlune," "the app," "we," "us") handles information when you use it. Orlune is developed by [LEGAL ENTITY NAME — TBD]. This is a development-time draft prepared for internal review — it has not been reviewed by a lawyer and is not yet published as Orlune's binding privacy policy. Do not rely on it as a final legal document. See "Legal document version / effective date" for this draft's status.
 
                 ## 2. Scope
+                The optional Check for updates button opens the public GitHub releases page in your external browser only when tapped. Orlune does not check versions, send usage records, or download updates itself and has no INTERNET permission. Your browser and GitHub handle that visit under their own policies.
                 This Policy covers the Orlune Android application only. It does not cover any third-party app you use alongside Orlune, any Android system behavior outside Orlune's control, or any future Orlune product not yet released. If Orlune ever adds a website, companion service, or account system, this Policy will be revised before that feature ships — it describes today's local-only architecture, not a hypothetical future one.
 
                 ## 3. Definitions
@@ -45,6 +46,7 @@ object LegalDocuments {
                 Through Android's Usage Access permission (`PACKAGE_USAGE_STATS`), Orlune reads which apps you have opened and for how long, using the `UsageStatsManager` system API. Through the app picker, Orlune reads the list of apps installed on your device that have a launcher icon (see Section 9). Orlune does not access your files, photos, messages, call log, contacts, location, camera, or microphone — it has never requested permission to do so.
 
                 ## 5. Data processed locally
+                - Saved routine names, durations, optional app preferences, and the current timer deadline are stored locally. A timer is not evidence of attention or screen time saved.
                 - Derived app-usage sessions (which app, when it started/ended), computed from raw Usage Access events
                 - Daily usage totals per app
                 - The rules, schedules, and focus sessions you create
@@ -118,6 +120,7 @@ object LegalDocuments {
             listTitle = "Terms of Service",
             body = """
                 # Terms of Service
+                Timer and routine features are optional planning tools, not alarms or proof of time saved. The manual update link opens an external browser; you choose whether to visit GitHub or install a release. External browsing is subject to that service's terms. Orlune itself does not automatically check or install updates.
 
                 ## Status
                 Draft, not yet legally reviewed or published. Placeholder terms for internal development use. Also referred to as "Terms & Conditions."

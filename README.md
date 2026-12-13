@@ -6,10 +6,12 @@ An Android digital wellbeing app designed to help you use your time intentionall
 
 ## Interactive development preview
 
-This feature branch adds a simpler, privacy-first Focus experience. It is not a new published release.
+This feature branch adds a simpler, privacy-first Focus experience. It is not a new published release. The latest UI uses general Study, Work and Rest quick choices; existing saved names are never renamed. Saved-setup editing and app blocking stay collapsed until requested. The timer is optional, not proof of reduced screen time. Home shows measured screen time, or Not measured when access is off, and never invents time saved.
+
+Settings shows the actual installed version and a manual **Check for updates** button opening [GitHub releases](https://github.com/hereisjayesh-coder/orlune/releases) in the external browser. No automatic network checks, downloads or new INTERNET permission.
 
 - **Timer first:** choose a duration and start a local countdown without Usage Access, overlay, DND, account, or network access. Cancel explicitly or acknowledge elapsed time. The saved deadline is restored on reopening; it is not a background alarm and produces no sound. Device-clock changes affect it.
-- **Reusable routines:** editable SQL Study, Work and Sleep templates; save a name and duration locally, load or update it later. Optional app/notification preferences are separate from running the timer. Sleep is not an alarm or automatic schedule.
+- **Reusable routines:** Study, Work and Rest quick choices; save your own name and duration locally, load or update it later. Existing custom names stay unchanged. Optional app/notification preferences are separate from running the timer. These choices are not alarms or automatic schedules.
 - **Optional blocking:** expand the clearly labeled setup only when you want it. App selection and special permissions remain explicit. The timer never starts the blocking service or changes notification policy.
 - **Private onboarding:** Continue without app access bypasses the installed-app picker and permission detours. Home/Focus remain available without invented usage metrics.
 - **Actionable Home:** tap a recorded app-usage row for its recent recorded usage and remaining allowance, then open Limits or Focus setup.
@@ -18,7 +20,7 @@ Debug builds install separately as **Orlune Interactive Test** (`com.orlune.app.
 
 ### Focus preview: real-device QA
 
-These cropped Pixel 7a captures show only the demo timer and built-in SQL Study template. Status bars, notifications, personal usage and other apps are not shown.
+These historical cropped Pixel 7a captures show the earlier demo timer and SQL Study template, before the simpler Study/Work/Rest labels. Status bars, notifications, personal usage and other apps are not shown. They are not screenshots of the latest layout.
 
 | Permission-free timer setup | Restored after debug-process force-stop | Saved SQL Study routine |
 |---|---|---|

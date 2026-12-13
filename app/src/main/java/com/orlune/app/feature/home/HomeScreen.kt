@@ -72,7 +72,7 @@ fun HomeScreen(
         item {
             Spacer(modifier = Modifier.height(20.dp))
             Text("Orlune", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("Your time, seen clearly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Less screen time. More time for you.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!usageAccessGranted) {
             item {
@@ -84,7 +84,8 @@ fun HomeScreen(
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text("Today", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(formatDuration(totalToday), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
+                    Text(if (usageAccessGranted) formatDuration(totalToday) else "Not measured", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.SemiBold)
+                    Text("Screen time is measured usage, not a goal. Timer minutes do not count as time saved.", style = MaterialTheme.typography.bodySmall)
                     Text("tracked on this device", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -42,25 +42,25 @@ fun FocusTimerCard(timer: FocusTimer?, minutesText: String, onMinutesChange: (St
     }
     Card {
         Column(Modifier.padding(16.dp)) {
-            Text("Focus timer", style = MaterialTheme.typography.titleLarge)
-            Text("Make time for one thing. Start a timer without permissions or blocking other apps.")
+            Text("Take time for yourself", style = MaterialTheme.typography.titleLarge)
+            Text("Optional timer. Choose how long. Your apps stay available.")
             if (timer == null) {
                 FocusDurationPicker(minutesText = minutesText, onMinutesChange = onMinutesChange)
                 val minutes = minutesText.toIntOrNull()
                 Button(enabled = !busy && minutes != null && minutes in 1..1440,
-                    onClick = { minutes?.let { perform({ onStart(it) }, "Timer started. You can leave this screen and return.") } }) {
+                    onClick = { minutes?.let { perform({ onStart(it) }, "Timer started.") } }) {
                     Text("Start timer")
                 }
             } else {
                 Text(if (seconds == 0L) "Time is up" else "${seconds!! / 60}:${(seconds % 60).toString().padStart(2, '0')}",
                     style = MaterialTheme.typography.headlineLarge)
-                Text(if (seconds == 0L) "Your planned time has elapsed. Take a break or start again."
-                    else "Timer running. Apps and notifications are unchanged.")
+                Text(if (seconds == 0L) "Time for a break."
+                    else "Your timer is running.")
                 OutlinedButton(enabled = !busy, onClick = {
                     perform(onClear, if (seconds == 0L) "Timer cleared. Ready for another session." else "Timer cancelled. No completion was recorded.")
                 }) { Text(if (seconds == 0L) "Done" else "Cancel timer") }
             }
-            Text("Saved locally and restored when you return. No background alarm or sound; changing the device clock changes the countdown.",
+            Text("No alarm sound. Returns where you left it. Timer minutes are not measured screen time saved.",
                 style = MaterialTheme.typography.bodySmall)
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }

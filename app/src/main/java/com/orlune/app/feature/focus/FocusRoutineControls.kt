@@ -12,9 +12,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.orlune.app.core.domain.focus.FocusRoutine
+import com.orlune.app.core.domain.focus.FocusDefaults
 
 @Composable
 fun FocusRoutineControls(
@@ -23,31 +28,31 @@ fun FocusRoutineControls(
     onChoose: (FocusRoutine) -> Unit, onTemplate: (String, Int) -> Unit,
     onNew: () -> Unit, onSave: () -> Unit
 ) {
+    var editExpanded by rememberSaveable { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Your focus routines", style = MaterialTheme.typography.titleMedium)
-            Text("Choose a template or saved setup, then tap Start timer above. App blocking is optional; nothing starts automatically.", style = MaterialTheme.typography.bodySmall)
-            if (routines.isEmpty()) Text("No saved routines yet.", style = MaterialTheme.typography.bodySmall)
+            Text("Quick choices", style = MaterialTheme.typography.titleMedium)
             routines.forEach { routine ->
                 OutlinedButton(onClick = { onChoose(routine) }, enabled = !saving, modifier = Modifier.fillMaxWidth()) {
                     Text("${routine.name} · ${routine.minutes} min · ${routine.packages.size} apps")
                 }
             }
-            Text("Start from an editable template", style = MaterialTheme.typography.labelLarge)
-            for ((label, minutes) in listOf("SQL Study" to 25, "Work" to 50, "Sleep" to 480)) {
+            for ((label, minutes) in FocusDefaults.templates) {
                 TextButton(onClick = { onTemplate(label, minutes) }, enabled = !saving) { Text("$label · $minutes min") }
             }
-            Text("Templates have no apps selected and leave notifications unchanged. Sleep is a focus preset, not an alarm or recurring bedtime schedule.", style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { editExpanded = !editExpanded }) { Text(if (editExpanded) "Hide saved setup options" else "Save or edit a setup") }
+            if (editExpanded) {
             OutlinedTextField(
                 value = name, onValueChange = onNameChange, enabled = !saving,
                 label = { Text("Routine name") }, singleLine = true,
-                supportingText = { Text("Up to 40 characters. Saves the duration, apps and notification choice below.") },
+                supportingText = { Text("Name your setup (up to 40 characters).") },
                 modifier = Modifier.fillMaxWidth()
             )
             Button(onClick = onSave, enabled = canSave && !saving) {
                 Text(if (saving) "Saving…" else if (isEditing) "Update routine" else "Save routine")
             }
             if (isEditing) TextButton(onClick = onNew, enabled = !saving) { Text("Save setup as a new routine") }
+            }
             if (message != null) Text(message, style = MaterialTheme.typography.bodySmall)
         }
     }

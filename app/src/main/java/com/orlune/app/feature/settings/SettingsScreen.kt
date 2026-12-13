@@ -1,6 +1,9 @@
 package com.orlune.app.feature.settings
 
 import android.Manifest
+import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +27,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.orlune.app.R
+import com.orlune.app.core.domain.focus.FocusDefaults
 import com.orlune.app.ui.components.FormCard
 import com.orlune.app.ui.components.PermissionLine
 
@@ -52,6 +60,12 @@ fun SettingsScreen(
     onOpenAbout: () -> Unit
 ) {
     val context = LocalContext.current
+    val installedVersion = remember(context) {
+        FocusDefaults.installedVersion(runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull())
+    }
+    var updateMessage by remember { mutableStateOf<String?>(null) }
     val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LazyColumn(modifier = modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -124,9 +138,25 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Orlune", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                    Text("Version 0.1.0 · About Orlune", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Version $installedVersion - About Orlune", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            FormCard("App updates") {
+                Text("Installed version: $installedVersion")
+                Text("Opens GitHub in your browser. No automatic checks or downloads.", style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = {
+                    try {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(FocusDefaults.RELEASES_URL)))
+                        updateMessage = null
+                    } catch (_: ActivityNotFoundException) {
+                        updateMessage = "No browser available. Open the link below on another device."
+                    }
+                }) { Text("Check for updates") }
+                Text(FocusDefaults.RELEASES_URL, style = MaterialTheme.typography.bodySmall)
+                updateMessage?.let { Text(it) }
             }
         }
         item { Spacer(modifier = Modifier.height(20.dp)) }

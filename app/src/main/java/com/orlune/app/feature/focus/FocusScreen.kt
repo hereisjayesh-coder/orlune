@@ -101,7 +101,7 @@ fun FocusScreen(
             Text("ORLUNE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Focus", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
             if (heroSession == null) {
-                Text("Make time for what matters. Use a simple timer, or optionally pause distracting apps.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("A little less scrolling. More time for you.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -121,7 +121,7 @@ fun FocusScreen(
             item { routineControls() }
             item {
                 OutlinedButton(onClick = { showBlocking = !showBlocking }) {
-                    Text(if (showBlocking) "Hide app blocking setup" else "Optional: set up app blocking")
+                    Text(if (showBlocking) "Hide app blocking" else "Optional: pause distracting apps")
                 }
             }
         }

@@ -1,5 +1,9 @@
 # Legal Compliance Matrix
 
+## December 2026 implementation addendum
+
+The current feature branch stores user-named routines and a timer deadline in the existing local preference table. Timer elapsed time is not measured attention or screen time saved. Generic Study/Work/Rest templates do not alter previously saved names. The manual Settings update button only opens GitHub releases in an external browser; no automatic request, download, telemetry, or INTERNET permission is added. Browser/GitHub processing is outside the app and disclosed in the in-app privacy and terms drafts. This addendum records implementation facts, not a new legal-policy review; the draft legal status remains unchanged.
+
 **Last verified:** 2026-08-17, against the official/primary sources cited per section.
 This is an engineering-authored reference to inform the in-app legal drafts and to
 give legal counsel a starting map of what to review — it is **not** a legal opinion,
