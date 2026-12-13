@@ -14,7 +14,17 @@ This feature branch adds a simpler, privacy-first Focus experience. It is not a 
 - **Private onboarding:** Continue without app access bypasses the installed-app picker and permission detours. Home/Focus remain available without invented usage metrics.
 - **Actionable Home:** tap a recorded app-usage row for its recent recorded usage and remaining allowance, then open Limits or Focus setup.
 
-Debug builds install separately as **Orlune Interactive Test** (`com.orlune.app.debug`). Release package/signing are unchanged. See [timer release notes](docs/FOCUS_TIMER.md) for validation and current limitations. No new personal-device screenshots are published for this preview.
+Debug builds install separately as **Orlune Interactive Test** (`com.orlune.app.debug`). Release package/signing are unchanged. See [timer release notes](docs/FOCUS_TIMER.md) for validation and current limitations.
+
+### Focus preview: real-device QA
+
+These cropped Pixel 7a captures show only the demo timer and built-in SQL Study template. Status bars, notifications, personal usage and other apps are not shown.
+
+| Permission-free timer setup | Restored after debug-process force-stop | Saved SQL Study routine |
+|---|---|---|
+| ![Focus timer setup with a 25-minute duration](assets/screenshots/focus-timer-preview.png) | ![Timer restored at 14 minutes 28 seconds remaining](assets/screenshots/focus-timer-restored.png) | ![SQL Study routine saved with 25 minutes and zero selected apps](assets/screenshots/focus-routine-preview.png) |
+
+Live QA: a 15-minute timer counted down to 14:58, then restored at 14:28 after force-stopping and reopening only the debug app. Cancellation reported no completion recorded. SQL Study was saved at 25 minutes with zero selected apps. No special permissions were changed. This verifies these interactions, not background alerts, measured attention or all-device compatibility.
 
 ## Overview
 
