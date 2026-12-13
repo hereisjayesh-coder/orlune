@@ -1,6 +1,20 @@
 # ORLUNE
 
+**Orlune — Make time for what matters.**
+
 An Android digital wellbeing app designed to help you use your time intentionally.
+
+## Interactive development preview
+
+This feature branch adds a simpler, privacy-first Focus experience. It is not a new published release.
+
+- **Timer first:** choose a duration and start a local countdown without Usage Access, overlay, DND, account, or network access. Cancel explicitly or acknowledge elapsed time. The saved deadline is restored on reopening; it is not a background alarm and produces no sound. Device-clock changes affect it.
+- **Reusable routines:** editable SQL Study, Work and Sleep templates; save a name and duration locally, load or update it later. Optional app/notification preferences are separate from running the timer. Sleep is not an alarm or automatic schedule.
+- **Optional blocking:** expand the clearly labeled setup only when you want it. App selection and special permissions remain explicit. The timer never starts the blocking service or changes notification policy.
+- **Private onboarding:** Continue without app access bypasses the installed-app picker and permission detours. Home/Focus remain available without invented usage metrics.
+- **Actionable Home:** tap a recorded app-usage row for its recent recorded usage and remaining allowance, then open Limits or Focus setup.
+
+Debug builds install separately as **Orlune Interactive Test** (`com.orlune.app.debug`). Release package/signing are unchanged. See [timer release notes](docs/FOCUS_TIMER.md) for validation and current limitations. No new personal-device screenshots are published for this preview.
 
 ## Overview
 

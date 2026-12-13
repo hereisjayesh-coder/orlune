@@ -26,7 +26,7 @@ fun FocusRoutineControls(
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Your focus routines", style = MaterialTheme.typography.titleMedium)
-            Text("Reuse a setup, not a schedule. Nothing starts until you tap Start Focus.", style = MaterialTheme.typography.bodySmall)
+            Text("Choose a template or saved setup, then tap Start timer above. App blocking is optional; nothing starts automatically.", style = MaterialTheme.typography.bodySmall)
             if (routines.isEmpty()) Text("No saved routines yet.", style = MaterialTheme.typography.bodySmall)
             routines.forEach { routine ->
                 OutlinedButton(onClick = { onChoose(routine) }, enabled = !saving, modifier = Modifier.fillMaxWidth()) {

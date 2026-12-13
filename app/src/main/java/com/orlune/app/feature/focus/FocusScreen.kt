@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -73,10 +74,12 @@ fun FocusScreen(
     onRemoveApp: (String) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
-    routineControls: @Composable () -> Unit = {}
+    routineControls: @Composable () -> Unit = {},
+    timerControls: @Composable () -> Unit = {}
 ) {
     val duration = minutesText.toIntOrNull()
-    val canStart = usageAccessGranted && overlayGranted && duration != null && duration > 0 && selectedApps.isNotEmpty()
+    val canStart = usageAccessGranted && overlayGranted && duration != null && duration in 1..1440 && selectedApps.isNotEmpty()
+    var showBlocking by rememberSaveable { mutableStateOf(false) }
     val activeSessions = sessions.filter { FocusSessionEngine.stateOf(it, System.currentTimeMillis()) == FocusSessionState.ACTIVE }
     val scheduledSessions = sessions.filter { FocusSessionEngine.stateOf(it, System.currentTimeMillis()) == FocusSessionState.SCHEDULED }
     val activeOrScheduled = activeSessions + scheduledSessions
@@ -98,7 +101,7 @@ fun FocusScreen(
             Text("ORLUNE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Focus", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
             if (heroSession == null) {
-                Text("Choose what to pause and for how long.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Make time for what matters. Use a simple timer, or optionally pause distracting apps.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -113,11 +116,19 @@ fun FocusScreen(
             }
         }
 
-        if (!usageAccessGranted) item { EmptyState("Usage Access is required.", "Enable it in Android Settings before starting a focus session.") }
-        if (!overlayGranted) item { InfoCard("Blocking permission is off", "A focus session can only interrupt other apps when overlay permission is enabled.", "Open settings", onOpenOverlay) }
-
+        item { timerControls() }
         if (heroSession == null) {
             item { routineControls() }
+            item {
+                OutlinedButton(onClick = { showBlocking = !showBlocking }) {
+                    Text(if (showBlocking) "Hide app blocking setup" else "Optional: set up app blocking")
+                }
+            }
+        }
+        if (showBlocking && !usageAccessGranted) item { EmptyState("App blocking needs Usage Access.", "The timer above works without it. Grant access from Settings only if you want app blocking.") }
+        if (showBlocking && !overlayGranted) item { InfoCard("Blocking permission is off", "Only app blocking needs overlay permission. The timer does not.", "Open settings", onOpenOverlay) }
+
+        if (heroSession == null && showBlocking) {
             item { Text("Choose what to pause", style = MaterialTheme.typography.titleLarge) }
             item {
                 Row(

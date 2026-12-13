@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.orlune.app.core.domain.focus.FocusNotificationPolicy
 import com.orlune.app.core.domain.focus.FocusRoutine
+import com.orlune.app.core.domain.focus.FocusTimer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import java.util.UUID
@@ -49,6 +50,9 @@ fun FocusSection(
     initialSelectedPackage: String? = null,
     sessions: List<FocusSessionEntity>,
     routines: List<FocusRoutine> = emptyList(),
+    timer: FocusTimer? = null,
+    onStartTimer: suspend (Int) -> Unit = {},
+    onClearTimer: suspend () -> Unit = {},
     onSaveRoutine: suspend (FocusRoutine) -> Unit = {},
     usageAccessGranted: Boolean,
     overlayGranted: Boolean,
@@ -124,6 +128,9 @@ fun FocusSection(
                     }
                 },
                 onStop = onStop,
+                timerControls = {
+                    FocusTimerCard(timer, minutesText, { minutesText = it }, onStartTimer, onClearTimer)
+                },
                 routineControls = {
                     FocusRoutineControls(
                         routines = routines,

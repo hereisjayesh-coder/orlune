@@ -14,6 +14,7 @@ import com.orlune.app.data.local.OrluneDatabase
 import com.orlune.app.data.local.OrluneMigrations
 import com.orlune.app.data.repository.BlockingRepository
 import com.orlune.app.data.repository.FocusRoutineRepository
+import com.orlune.app.data.repository.FocusTimerRepository
 import com.orlune.app.data.repository.FocusSessionRepository
 import com.orlune.app.data.repository.OnboardingRepository
 import com.orlune.app.data.repository.RuleRepository
@@ -80,6 +81,9 @@ class OrluneApplication : Application(), Configuration.Provider {
 
     val focusRoutineRepository: FocusRoutineRepository by lazy {
         FocusRoutineRepository(database.userPreferenceDao())
+    }
+    val focusTimerRepository: FocusTimerRepository by lazy {
+        FocusTimerRepository(database.userPreferenceDao())
     }
 
     val onboardingRepository: OnboardingRepository by lazy {
