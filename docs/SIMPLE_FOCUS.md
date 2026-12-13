@@ -1,5 +1,9 @@
 # Simpler everyday Focus
 
+## Latest live QA
+
+The installed debug build was checked on Pixel 7a: Study/Work/Rest choices displayed correctly, an existing saved test routine was preserved, and Check for updates displayed `1.0.0-interactive-test`, the official release URL, Close and Open GitHub. The browser was not opened. No personal usage was accessed or permissions changed. The README includes only the visually reviewed, cropped update dialog; no saved-user-data screenshot was added. This supersedes the earlier latest-layout/dialog-QA-pending notes below. Accessibility audits, browser dispatch on-device, and all-device compatibility are not claimed.
+
 Study (25 minutes), Work (50 minutes), and Rest (15 minutes) are generic quick choices. They do not migrate, delete or rename saved user setups. The optional timer has a short explanation and one primary Start timer action. Save/edit options and app-blocking controls stay collapsed until requested. Existing cancellation, persistence, duration choices and explicit permissions remain intact.
 
 Home prioritizes measured screen time and shows Not measured without Usage Access. It does not invent a saved-time score or equate timer duration with reduced app usage. This pass does not implement a new daily-goal algorithm.

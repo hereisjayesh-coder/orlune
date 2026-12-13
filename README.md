@@ -20,6 +20,12 @@ Debug builds install separately as **Orlune Interactive Test** (`com.orlune.app.
 
 ### Focus preview: real-device QA
 
+Latest Pixel 7a QA confirmed the general Study/Work/Rest choices and preservation of an existing saved test routine. The update popup showed the actual installed version, official releases URL, Close and Open GitHub. The browser was not opened during this check; no personal usage was accessed.
+
+![Current update popup showing installed version and the manual GitHub release link](assets/screenshots/update-dialog-preview.png)
+
+The reviewed crop above shows only app settings and the update dialog, without personal data, status-bar details or notifications.
+
 These historical cropped Pixel 7a captures show the earlier demo timer and SQL Study template, before the simpler Study/Work/Rest labels. Status bars, notifications, personal usage and other apps are not shown. They are not screenshots of the latest layout.
 
 | Permission-free timer setup | Restored after debug-process force-stop | Saved SQL Study routine |
