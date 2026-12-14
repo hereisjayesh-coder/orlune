@@ -179,7 +179,7 @@ class BlockingRepository(
      * blocking genuinely continues until every one of them ends. Null if none block it. */
     private suspend fun activeBlockingFocusSessionEndMillis(packageName: String): Long? {
         val now = nowMillis()
-        return focusSessionDao.observeAll().first()
+        return focusSessionDao.getOpenSessions()
             .filter { session ->
                 FocusSessionEngine.stateOf(session, now) == FocusSessionState.ACTIVE &&
                     packageName in FocusSessionEngine.blockedPackages(session)
@@ -200,7 +200,7 @@ class BlockingRepository(
      */
     private suspend fun isBlockedByActiveFocusSession(packageName: String): Boolean {
         val now = nowMillis()
-        return focusSessionDao.observeAll().first().any { session ->
+        return focusSessionDao.getOpenSessions().any { session ->
             FocusSessionEngine.stateOf(session, now) == FocusSessionState.ACTIVE &&
                 packageName in FocusSessionEngine.blockedPackages(session)
         }

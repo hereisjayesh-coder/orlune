@@ -33,6 +33,7 @@ class FocusSessionRepositoryTest {
         }
 
         override fun observeAll(): Flow<List<FocusSessionEntity>> = flowOf(sessions.values.toList())
+        override suspend fun getOpenSessions() = sessions.values.filter { it.endTs == null }
     }
 
     @Test

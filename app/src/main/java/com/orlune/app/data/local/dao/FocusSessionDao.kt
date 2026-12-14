@@ -17,4 +17,7 @@ interface FocusSessionDao {
 
     @Query("SELECT * FROM focus_sessions ORDER BY startTs DESC")
     fun observeAll(): Flow<List<FocusSessionEntity>>
+
+    @Query("SELECT * FROM focus_sessions WHERE endTs IS NULL ORDER BY startTs DESC")
+    suspend fun getOpenSessions(): List<FocusSessionEntity>
 }

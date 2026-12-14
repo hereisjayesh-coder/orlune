@@ -122,7 +122,6 @@ class BlockingMonitorService : Service() {
             reconcileNotificationPolicy(app)
 
             val outcome = app.blockingRepository.evaluate()
-            Log.d(TAG, "tick: foreground=${outcome.packageName} decision=${outcome.decision}")
 
             val packageName = outcome.packageName
             when {
@@ -147,7 +146,7 @@ class BlockingMonitorService : Service() {
     }
 
     private suspend fun reconcileNotificationPolicy(app: OrluneApplication) {
-        val allSessions = app.database.focusSessionDao().observeAll().first()
+        val allSessions = app.database.focusSessionDao().getOpenSessions()
         val effectiveNotificationState = effectiveFocusNotificationState(allSessions, System.currentTimeMillis())
         FocusZenRuleController.reconcile(applicationContext, effectiveNotificationState?.policy)
     }
@@ -161,7 +160,7 @@ class BlockingMonitorService : Service() {
     private suspend fun hasWorkToEnforce(app: OrluneApplication): Boolean {
         if (app.database.ruleDao().observeAll().first().isNotEmpty()) return true
         val now = System.currentTimeMillis()
-        return app.database.focusSessionDao().observeAll().first().any {
+        return app.database.focusSessionDao().getOpenSessions().any {
             val state = FocusSessionEngine.stateOf(it, now)
             state == FocusSessionState.ACTIVE || state == FocusSessionState.SCHEDULED
         }

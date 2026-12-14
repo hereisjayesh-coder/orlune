@@ -13,6 +13,15 @@ currently paused; `1.0.0` below is distributed as a GitHub Release
 Nothing pending beyond `1.0.0`'s remaining Play Store release blockers (irrelevant
 while Play publishing is paused) — see `docs/PROJECT_STATE.md`.
 
+## [1.1.0] - Unreleased
+
+- Start a private Focus timer without granting app usage, overlay or Do Not Disturb access. Reopen Orlune to resume the saved countdown.
+- Use Study, Work and Rest shortcuts, save custom routines and keep any existing routine names.
+- Skip app access during onboarding, or enable app limits and notification controls later.
+- Open recent per-app usage and allowances from Home when usage access is enabled.
+- Check the installed version and open GitHub Releases from Settings.
+- Background Focus checks no longer load completed Focus sessions or log the foreground app package name. No new permissions or database migration.
+
 ## [1.0.0] — 2026-08-19 — Portfolio / Beta
 
 First public release candidate. Full feature set, assembled across the project's

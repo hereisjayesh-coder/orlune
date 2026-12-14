@@ -6,7 +6,6 @@ import com.orlune.app.core.domain.focus.FocusSessionState
 import com.orlune.app.data.local.dao.FocusSessionDao
 import com.orlune.app.data.local.entity.FocusSessionEntity
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 
 /**
  * Owns focus-session persistence and lifecycle reconciliation, per
@@ -57,7 +56,7 @@ class FocusSessionRepository(
     /** Ends every currently-[FocusSessionState.ACTIVE] session now, short of its planned duration. */
     suspend fun cancelActiveSessions() {
         val now = nowMillis()
-        val sessions = focusSessionDao.observeAll().first()
+        val sessions = focusSessionDao.getOpenSessions()
         for (session in sessions) {
             if (FocusSessionEngine.stateOf(session, now) == FocusSessionState.ACTIVE) {
                 val update = FocusSessionEngine.interrupt(session, now)
@@ -76,7 +75,7 @@ class FocusSessionRepository(
      */
     suspend fun reconcileActiveSessions() {
         val now = nowMillis()
-        val sessions = focusSessionDao.observeAll().first()
+        val sessions = focusSessionDao.getOpenSessions()
         for (session in sessions) {
             if (FocusSessionEngine.stateOf(session, now) == FocusSessionState.ACTIVE) {
                 val update = FocusSessionEngine.tick(session, now)

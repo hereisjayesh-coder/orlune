@@ -91,6 +91,7 @@ class BlockingRepositoryTest {
         override suspend fun upsert(session: FocusSessionEntity): Long = 0
         override suspend fun delete(session: FocusSessionEntity) {}
         override fun observeAll(): Flow<List<FocusSessionEntity>> = flowOf(sessions)
+        override suspend fun getOpenSessions() = sessions.filter { it.endTs == null }
     }
 
     private class FakeRuleSnoozeDao(private val snoozes: Map<String, RuleSnoozeEntity> = emptyMap()) : RuleSnoozeDao {

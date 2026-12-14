@@ -19,8 +19,8 @@ android {
         // changes default behavior (e.g. orientation-lock handling). Targeting 36 avoids
         // opting into those changes until they're deliberately reviewed.
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
