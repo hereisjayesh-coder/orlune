@@ -4,9 +4,9 @@
 
 An Android digital wellbeing app designed to help you use your time intentionally.
 
-## Orlune 1.1.0
+## Orlune 1.1.1
 
-[Download the signed Android APK](../../releases/download/v1.1.0/Orlune-v1.1.0.apk) · [Release notes and install help](../../releases/tag/v1.1.0)
+[Download the signed Android APK](../../releases/download/v1.1.1/Orlune-v1.1.1.apk) · [Release notes and install help](../../releases/tag/v1.1.1)
 
 Orlune keeps screen-time measurements and focus settings on your phone, with no account, ads or internet permission. Start with a private timer, or add app limits when you want them.
 
@@ -17,7 +17,7 @@ Orlune keeps screen-time measurements and focus settings on your phone, with no 
 - **App usage details:** when Usage Access is on, tap a Home row to see recent recorded usage and your remaining allowance.
 - **Manual updates:** Settings → **Check for updates** shows your installed version and a button to open GitHub Releases. No automatic check or download.
 
-### Orlune 1.1.0 on Pixel 7a
+### Orlune 1.1.1 on Pixel 7a
 
 | Permission-free Focus and presets | Installed version and update link |
 |---|---|
@@ -76,14 +76,15 @@ Captured on a physical Pixel 7a running the 1.0.0 build.
 
 ## Download
 
-**Orlune v1.1.0** · Android 10 or newer · about 3.2 MB.
+**Orlune v1.1.1** · Android 10 or newer · about 3.2 MB.
 
-[Download the signed APK](../../releases/download/v1.1.0/Orlune-v1.1.0.apk) · [Install instructions and SHA-256](../../releases/tag/v1.1.0)
+[Download the signed APK](../../releases/download/v1.1.1/Orlune-v1.1.1.apk) · [Install instructions and SHA-256](../../releases/tag/v1.1.1)
 
-If you installed the older **debug-signed v1.0.0 beta**, Android cannot replace it in place with v1.1.0. Export anything you need for reference first. A clean install removes the beta's existing local data; Orlune does not import its export automatically.
+If you installed the older **debug-signed v1.0.0 beta**, Android cannot replace it in place with this signed release. Export anything you need for reference first. A clean install removes the beta's existing local data; Orlune does not import its export automatically.
 
 | Version | Date | Status |
 |---|---|---|
+| [1.1.1](../../releases/tag/v1.1.1) | 2026-12-14 | Reliability patch |
 | [1.1.0](../../releases/tag/v1.1.0) | 2026-12-14 | Signed GitHub release |
 | [1.0.0](../../releases/tag/v1.0.0) | 2026-08-19 | Historical debug-signed beta |
 
@@ -118,7 +119,7 @@ toolchain versions.
 
 ## Project Status
 
-Current status: **1.1.0 signed GitHub release.**
+Current status: **1.1.1 signed GitHub release.**
 
 This is not a Google Play production release. Play Store publishing is currently
 paused; this repository and its GitHub Releases are the primary distribution

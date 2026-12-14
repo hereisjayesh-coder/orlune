@@ -13,6 +13,13 @@ currently paused; `1.0.0` below is distributed as a GitHub Release
 Nothing pending beyond `1.0.0`'s remaining Play Store release blockers (irrelevant
 while Play publishing is paused) — see `docs/PROJECT_STATE.md`.
 
+## [1.1.1] - 2026-12-14 - Reliability
+
+- A failed monitoring attempt or permission revocation dismisses the Orlune overlay and attempts to release its own Quiet Mode rule.
+- Handle snooze persistence and foreground-service refusal without crashing. Continue propagating coroutine cancellation.
+- Show an error if the snooze cannot be saved; no permissions or database migrations added.
+- Verified 278 unit tests, release lint and a signed in-place Pixel 7a update from 1.1.0.
+
 ## [1.1.0] - 2026-12-14 - Signed GitHub release
 
 - Start a private Focus timer without granting app usage, overlay or Do Not Disturb access. Reopen Orlune to resume the saved countdown.
