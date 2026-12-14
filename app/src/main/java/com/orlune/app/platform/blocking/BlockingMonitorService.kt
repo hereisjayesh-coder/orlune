@@ -9,11 +9,15 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.orlune.app.OrluneApplication
 import com.orlune.app.R
+import com.orlune.app.core.recovery.recoverFromException
 import com.orlune.app.core.domain.focus.FocusSessionEngine
 import com.orlune.app.core.domain.focus.FocusSessionState
 import com.orlune.app.core.domain.focus.effectiveFocusNotificationState
@@ -42,6 +46,7 @@ class BlockingMonitorService : Service() {
     private val job = Job()
     private val scope = CoroutineScope(Dispatchers.Default + job)
 
+    private var monitorLoop: Job? = null
     private lateinit var overlayController: BlockOverlayController
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -52,7 +57,15 @@ class BlockingMonitorService : Service() {
             context = this,
             onSnooze = { packageName, minutes ->
                 scope.launch {
-                    (application as OrluneApplication).ruleRepository.snooze(packageName, minutes)
+                    recoverFromException(onFailure = { error ->
+                        Log.w(TAG, "Could not save the snooze", error)
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(applicationContext, "Could not save the snooze. Try again.", Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        (application as OrluneApplication).ruleRepository.snooze(packageName, minutes)
+                        Unit
+                    }
                 }
             }
         )
@@ -60,8 +73,8 @@ class BlockingMonitorService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notification = buildNotification()
         try {
+            val notification = buildNotification()
             ServiceCompat.startForeground(
                 this,
                 NOTIFICATION_ID,
@@ -77,6 +90,7 @@ class BlockingMonitorService : Service() {
         } catch (e: Exception) {
             // Fail safe: if the OS refuses to promote us to foreground for any reason,
             // stop rather than run an unpromoted/likely-to-be-killed service silently.
+            Log.w(TAG, "Android did not allow foreground monitoring", e)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -87,12 +101,13 @@ class BlockingMonitorService : Service() {
     override fun onDestroy() {
         job.cancel()
         overlayController.hide()
+        FocusZenRuleController.reconcile(applicationContext, null)
         super.onDestroy()
     }
 
     private fun startMonitoringLoop() {
-        if (job.children.any { it.isActive }) return // already running
-        scope.launch {
+        if (monitorLoop?.isActive == true) return
+        monitorLoop = scope.launch {
             val app = application as OrluneApplication
             while (isActive) {
                 tick(app)
@@ -102,8 +117,14 @@ class BlockingMonitorService : Service() {
     }
 
     private suspend fun tick(app: OrluneApplication) {
-        try {
-            if (!UsageAccessPermission.isGranted(applicationContext)) {
+        recoverFromException(onFailure = { error ->
+            withContext(Dispatchers.Main) { overlayController.hide() }
+            FocusZenRuleController.reconcile(applicationContext, null)
+            Log.w(TAG, "Monitoring tick failed; restrictions released", error)
+        }) {
+            if (!UsageAccessPermission.isGranted(applicationContext) || !OverlayPermission.isGranted(applicationContext)) {
+                withContext(Dispatchers.Main) { overlayController.hide() }
+                FocusZenRuleController.reconcile(applicationContext, null)
                 stopSelf()
                 return
             }
@@ -112,7 +133,8 @@ class BlockingMonitorService : Service() {
                 // was just cancelled (Stop Focus) needs its Zen rule turned off on this
                 // very tick — there is no next tick to do it once the service stops, so
                 // skipping this would leave the rule stuck active indefinitely.
-                reconcileNotificationPolicy(app)
+                withContext(Dispatchers.Main) { overlayController.hide() }
+                FocusZenRuleController.reconcile(applicationContext, null)
                 stopSelf()
                 return
             }
@@ -135,13 +157,13 @@ class BlockingMonitorService : Service() {
                         reason = outcome.reason
                     )
                     // WindowManager.addView/removeView require a thread with a Looper.
-                    withContext(Dispatchers.Main) { overlayController.show(info) }
+                    withContext(Dispatchers.Main) {
+                        if (UsageAccessPermission.isGranted(applicationContext)) overlayController.show(info)
+                        else overlayController.hide()
+                    }
                 }
                 else -> withContext(Dispatchers.Main) { overlayController.hide() }
             }
-        } catch (e: Exception) {
-            // Fail safe: skip this tick rather than crash the service or leave a stuck overlay.
-            Log.w(TAG, "tick failed, skipping", e)
         }
     }
 
@@ -196,7 +218,14 @@ class BlockingMonitorService : Service() {
         private const val POLL_INTERVAL_MILLIS = 3_000L
 
         fun start(context: Context) {
-            context.startForegroundService(Intent(context, BlockingMonitorService::class.java))
+            try {
+                context.startForegroundService(Intent(context, BlockingMonitorService::class.java))
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Could not start foreground monitoring", error)
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(context.applicationContext, "App blocking could not start. Reopen Orlune and try again.", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         fun stop(context: Context) {

@@ -57,13 +57,18 @@ class BlockOverlayController(
 
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var overlayView: View? = null
+    private var removalPending = false
     private val density = context.resources.displayMetrics.density
 
     fun isShowing(): Boolean = overlayView != null
 
     fun show(info: BlockInfo) {
+        if (!OverlayPermission.isGranted(context)) {
+            hide()
+            return
+        }
+        if (removalPending) hide()
         if (overlayView != null) return
-        if (!OverlayPermission.isGranted(context)) return
 
         val view = buildOverlayView(info)
         val params = WindowManager.LayoutParams(
@@ -74,21 +79,29 @@ class BlockOverlayController(
             PixelFormat.OPAQUE
         )
         try {
-            windowManager.addView(view, params)
             overlayView = view
+            windowManager.addView(view, params)
         } catch (e: Exception) {
             // Fail safe: worst case is no overlay drawn this tick, not a crash.
+            hide()
             Log.w(TAG, "failed to add overlay window", e)
         }
     }
 
     fun hide() {
         val view = overlayView ?: return
-        overlayView = null
+        removalPending = true
         try {
-            windowManager.removeView(view)
+            view.visibility = View.GONE
+            windowManager.removeViewImmediate(view)
+            overlayView = null
+            removalPending = false
         } catch (e: Exception) {
             // View already detached (e.g. permission revoked mid-display) — ignore.
+            if (view.parent == null) {
+                overlayView = null
+                removalPending = false
+            }
             Log.w(TAG, "failed to remove overlay window", e)
         }
     }
@@ -230,8 +243,13 @@ class BlockOverlayController(
                 putExtra(MainActivity.EXTRA_OPEN_FOCUS_FOR_PACKAGE, openFocusFor)
             }
         }
-        context.startActivity(intent)
-        hide()
+        try {
+            context.startActivity(intent)
+        } catch (error: RuntimeException) {
+            Log.w(TAG, "Could not reopen Orlune", error)
+        } finally {
+            hide()
+        }
     }
 
     private fun orluneMark(): View = ImageView(context).apply {

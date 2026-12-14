@@ -1,6 +1,7 @@
 package com.orlune.app
 
 import android.app.Application
+import android.util.Log
 import androidx.room.Room
 import androidx.work.Configuration
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -10,6 +11,7 @@ import com.orlune.app.core.domain.focus.FocusNotificationPolicy
 import com.orlune.app.core.domain.focus.FocusSessionEngine
 import com.orlune.app.core.domain.focus.FocusSessionState
 import com.orlune.app.core.domain.focus.effectiveFocusNotificationState
+import com.orlune.app.core.recovery.recoverFromException
 import com.orlune.app.data.local.OrluneDatabase
 import com.orlune.app.data.local.OrluneMigrations
 import com.orlune.app.data.repository.BlockingRepository
@@ -105,7 +107,9 @@ class OrluneApplication : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        schedulePeriodicUsageAggregation()
+        recoverFromException(onFailure = { Log.w("OrluneStartup", "Could not schedule usage aggregation", it) }) {
+            schedulePeriodicUsageAggregation()
+        }
         resumeMonitoringIfNeeded()
         reconcileFocusNotificationPolicyOnColdStart()
         backfillOnboardingCompletionForExistingInstalls()
@@ -120,11 +124,11 @@ class OrluneApplication : Application(), Configuration.Provider {
      * automatic when the process does come back.
      */
     private fun resumeMonitoringIfNeeded() {
-        if (!UsageAccessPermission.isGranted(this) || !OverlayPermission.isGranted(this)) return
-        CoroutineScope(Dispatchers.Default).launch {
+        launchStartupTask("resume monitoring") {
+            if (!UsageAccessPermission.isGranted(this) || !OverlayPermission.isGranted(this)) return@launchStartupTask
             val hasRules = database.ruleDao().observeAll().first().isNotEmpty()
             val now = System.currentTimeMillis()
-            val hasFocusSession = database.focusSessionDao().observeAll().first().any {
+            val hasFocusSession = database.focusSessionDao().getOpenSessions().any {
                 val state = FocusSessionEngine.stateOf(it, now)
                 state == FocusSessionState.ACTIVE || state == FocusSessionState.SCHEDULED
             }
@@ -148,9 +152,9 @@ class OrluneApplication : Application(), Configuration.Provider {
      * even if that's just from the user reopening the app, not a background restart.
      */
     private fun reconcileFocusNotificationPolicyOnColdStart() {
-        CoroutineScope(Dispatchers.Default).launch {
+        launchStartupTask("reconcile Quiet Mode", onFailure = { FocusZenRuleController.reconcile(this, null) }) {
             focusSessionRepository.reconcileActiveSessions()
-            val sessions = database.focusSessionDao().observeAll().first()
+            val sessions = database.focusSessionDao().getOpenSessions()
             val effective = effectiveFocusNotificationState(sessions, System.currentTimeMillis())
             FocusZenRuleController.reconcile(this@OrluneApplication, effective?.policy)
         }
@@ -172,9 +176,9 @@ class OrluneApplication : Application(), Configuration.Provider {
      * so onboarding still shows normally.
      */
     private fun backfillOnboardingCompletionForExistingInstalls() {
-        CoroutineScope(Dispatchers.Default).launch {
+        launchStartupTask("check onboarding state") {
             val alreadyRecorded = database.onboardingStateDao().observe().first() != null
-            if (alreadyRecorded) return@launch
+            if (alreadyRecorded) return@launchStartupTask
             val hasExistingData = database.sessionDao().observeCount().first() > 0 ||
                 database.ruleDao().observeAll().first().isNotEmpty() ||
                 database.focusSessionDao().observeAll().first().isNotEmpty()
@@ -185,6 +189,15 @@ class OrluneApplication : Application(), Configuration.Provider {
                     focusNotificationPreference = FocusNotificationPolicy.ALLOW_ALL
                 )
             }
+        }
+    }
+
+    private fun launchStartupTask(label: String, onFailure: () -> Unit = {}, task: suspend () -> Unit) {
+        CoroutineScope(Dispatchers.Default).launch {
+            recoverFromException(onFailure = { error ->
+                Log.w("OrluneStartup", "Could not $label", error)
+                onFailure()
+            }) { task() }
         }
     }
 

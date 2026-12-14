@@ -45,10 +45,10 @@ object FocusZenRuleController {
      * every tick without special-casing "did anything change".
      */
     fun reconcile(context: Context, desired: FocusNotificationPolicy?) {
-        if (!NotificationPolicyAccessPermission.isGranted(context)) return
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        val spec = desired?.toZenSpec()
         try {
+            if (!NotificationPolicyAccessPermission.isGranted(context)) return
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            val spec = desired?.toZenSpec()
             if (spec == null) {
                 deactivate(context, manager)
             } else {
@@ -58,10 +58,10 @@ object FocusZenRuleController {
                     Condition(conditionId(context), "Focus is active", Condition.STATE_TRUE)
                 )
             }
-        } catch (e: SecurityException) {
+        } catch (e: RuntimeException) {
             // Permission revoked between the isGranted() check above and this call
             // (e.g. the user revoked it in Settings mid-tick) — fail safe, not crash.
-            Log.w(TAG, "Notification policy access unavailable, skipping this tick", e)
+            Log.w(TAG, "Android did not apply Orlune notification policy", e)
         }
     }
 
