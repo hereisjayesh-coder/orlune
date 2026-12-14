@@ -3,6 +3,8 @@ package com.orlune.app.platform.notifications
 import android.app.NotificationManager
 import android.os.Build
 import android.service.notification.ZenPolicy
+import androidx.annotation.ChecksSdkIntAtLeast
+import androidx.annotation.RequiresApi
 import com.orlune.app.core.domain.focus.FocusZenSpec
 
 /**
@@ -27,8 +29,10 @@ import com.orlune.app.core.domain.focus.FocusZenSpec
  */
 object FocusZenPolicyMapper {
 
+    @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.R)
     fun supportsZenPolicy(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
+    @RequiresApi(Build.VERSION_CODES.R)
     fun toAndroidZenPolicy(spec: FocusZenSpec): ZenPolicy {
         val builder = ZenPolicy.Builder()
             .allowAlarms(true)
@@ -40,12 +44,9 @@ object FocusZenPolicyMapper {
             .allowCalls(if (spec.allowCalls) ZenPolicy.PEOPLE_TYPE_ANYONE else ZenPolicy.PEOPLE_TYPE_NONE)
             .allowMessages(ZenPolicy.PEOPLE_TYPE_NONE)
             .allowConversations(if (spec.allowSelectedApps) ZenPolicy.CONVERSATION_SENDERS_IMPORTANT else ZenPolicy.CONVERSATION_SENDERS_NONE)
-        // allowPriorityChannels: documented from API 31 (S) onward; guarded rather than
-        // asserted from the constant's mere presence in the compileSdk 37 stub jar,
-        // which lists every method regardless of the API level it was actually added at
-        // (see the file-level KDoc). Omitting it on 30 leaves the builder default,
-        // which is fail-safe (more restrictive, never less) if this guard is ever wrong.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        // Priority-channel control was added in API 35. Older releases use the
+        // categories configured above without invoking an unavailable framework method.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             builder.allowPriorityChannels(spec.allowSelectedApps)
         }
         return builder.build()
